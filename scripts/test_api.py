@@ -1,0 +1,92 @@
+import requests
+import json
+
+# API base URL
+BASE_URL = "http://localhost:8000"
+
+def test_health_check():
+    """Test health check endpoint"""
+    print("Testing health check...")
+    response = requests.get(f"{BASE_URL}/health")
+    print(f"Status: {response.status_code}")
+    print(f"Response: {response.json()}")
+    print()
+
+def test_root():
+    """Test root endpoint"""
+    print("Testing root endpoint...")
+    response = requests.get(f"{BASE_URL}/")
+    print(f"Status: {response.status_code}")
+    print(f"Response: {response.json()}")
+    print()
+
+def test_model_info():
+    """Test model info endpoint"""
+    print("Testing model info...")
+    response = requests.get(f"{BASE_URL}/model/info")
+    print(f"Status: {response.status_code}")
+    if response.status_code == 200:
+        info = response.json()
+        print(f"Model type: {info['model_type']}")
+        print(f"Features: {info['features']}")
+        print(f"Number of features: {info['n_features']}")
+    else:
+        print(f"Error: {response.text}")
+    print()
+
+def test_prediction():
+    """Test prediction endpoint"""
+    print("Testing prediction...")
+    
+    # Test case 1: High risk patient
+    test_data_high_risk = {
+        "pregnancies": 6,
+        "glucose": 148.0,
+        "blood_pressure": 72.0,
+        "bmi": 33.6,
+        "age": 50
+    }
+    
+    response = requests.post(f"{BASE_URL}/predict", json=test_data_high_risk)
+    print(f"High risk test - Status: {response.status_code}")
+    if response.status_code == 200:
+        result = response.json()
+        print(f"Prediction: {result['prediction']} ({'Diabetic' if result['prediction'] == 1 else 'Not Diabetic'})")
+        print(f"Probability: {result['probability']}")
+        print(f"Risk Level: {result['risk_level']}")
+    else:
+        print(f"Error: {response.text}")
+    print()
+    
+    # Test case 2: Low risk patient
+    test_data_low_risk = {
+        "pregnancies": 1,
+        "glucose": 85.0,
+        "blood_pressure": 66.0,
+        "bmi": 26.6,
+        "age": 31
+    }
+    
+    response = requests.post(f"{BASE_URL}/predict", json=test_data_low_risk)
+    print(f"Low risk test - Status: {response.status_code}")
+    if response.status_code == 200:
+        result = response.json()
+        print(f"Prediction: {result['prediction']} ({'Diabetic' if result['prediction'] == 1 else 'Not Diabetic'})")
+        print(f"Probability: {result['probability']}")
+        print(f"Risk Level: {result['risk_level']}")
+    else:
+        print(f"Error: {response.text}")
+    print()
+
+if __name__ == "__main__":
+    print("=== API Testing ===")
+    try:
+        test_health_check()
+        test_root()
+        test_model_info()
+        test_prediction()
+        print("All tests completed!")
+    except requests.exceptions.ConnectionError:
+        print("Error: Could not connect to the API. Make sure the server is running on http://localhost:8000")
+    except Exception as e:
+        print(f"Unexpected error: {e}")
